@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 export function Footer() {
     return (
         <footer className="border-t border-slate-200 bg-slate-50 py-10">
@@ -17,7 +15,7 @@ export function Footer() {
                     <div>
                         <p className="mb-3 font-semibold text-slate-900">Khám phá</p>
                         <ul className="space-y-2 text-sm text-slate-600">
-                            <li><Link href="/admin/login">Hệ thống quản trị</Link></li>
+                            <li><a href="https://oufeidun.vn" target="_blank" rel="noopener noreferrer" className="hover:text-orange-600">Website Oufeidun</a></li>
                         </ul>
                     </div>
                     <div>

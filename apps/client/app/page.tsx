@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { apiClient } from '../lib/api';
+import type { LookupItem, LookupResponse } from '../lib/lookup';
 import { Header } from '../components/header';
 import { Footer } from '../components/footer';
 import { Search, Check, Box, X } from 'lucide-react';
@@ -57,21 +57,18 @@ export default function HomePage() {
         };
     }, [selectedImage]);
 
-    const { data, isLoading } = useQuery({
-        queryKey: ['products-search', debouncedSearch],
+    const keyword = debouncedSearch.trim();
+    const { data, isLoading, isError } = useQuery<LookupResponse>({
+        queryKey: ['glass-lookup', keyword],
         queryFn: async () => {
-            if (!debouncedSearch) return { items: [] };
-            const params = new URLSearchParams();
-            params.append('search', debouncedSearch);
-            params.append('page', '1');
-            params.append('pageSize', '50'); 
-            const response = await apiClient.get(`/products?${params.toString()}`);
-            return response.data.data;
+            const response = await fetch(`/api/lookup?q=${encodeURIComponent(keyword)}`);
+            if (!response.ok) throw new Error('LOOKUP_FAILED');
+            return response.json();
         },
-        enabled: debouncedSearch.length > 0
+        enabled: keyword.length > 0
     });
 
-    const products = data?.items ?? [];
+    const products: LookupItem[] = data?.items ?? [];
 
     return (
         <div className="min-h-screen bg-[#fafbfc] text-slate-900 font-sans flex flex-col">
@@ -132,39 +129,35 @@ export default function HomePage() {
                                         <div key={i} className="rounded-3xl border border-slate-200 p-6 bg-white flex gap-6 h-40" />
                                     ))}
                                 </div>
+                            ) : isError ? (
+                                <div className="text-center py-16 px-6 rounded-3xl border border-slate-200 bg-white shadow-sm">
+                                    <p className="text-slate-600 font-medium">Không tải được dữ liệu tra cứu.</p>
+                                    <p className="text-sm text-slate-500 mt-2">Vui lòng kiểm tra kết nối mạng và thử lại sau ít phút.</p>
+                                </div>
                             ) : products.length === 0 ? (
                                 <div className="text-center py-16 px-6 rounded-3xl border border-slate-200 bg-white shadow-sm">
                                     <p className="text-slate-600 font-medium">Không tìm thấy mã kính nào phù hợp với "{debouncedSearch}"</p>
                                     <p className="text-sm text-slate-500 mt-2">Vui lòng thử lại với tên dòng máy khác ngắn gọn hơn.</p>
                                 </div>
                             ) : (
-                                products.map((product: any) => (
+                                products.map((product) => (
                                     <div key={product.id} className="rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                                         <div className="p-6 md:p-8 flex flex-col md:flex-row gap-8 items-start">
                                             {/* Product Images */}
                                             <div className="shrink-0 flex flex-col items-center gap-2">
                                                 <div className="flex gap-3">
-                                                    {product.images && product.images.length > 0 ? (
-                                                        product.images.map((img: any, idx: number) => (
+                                                    {product.images.length > 0 ? (
+                                                        product.images.map((src, idx) => (
                                                             <button
-                                                                key={img.id || idx}
+                                                                key={src}
                                                                 type="button"
-                                                                onClick={() => setSelectedImage({ src: img.imageUrl, alt: `Bao bì ${idx + 1}` })}
+                                                                onClick={() => setSelectedImage({ src, alt: `Bao bì ${idx + 1}` })}
                                                                 aria-label={`Xem ảnh bao bì ${idx + 1}`}
                                                                 className="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-slate-100 overflow-hidden border border-slate-200 relative shadow-sm hover:scale-105 focus:outline-none focus:ring-4 focus:ring-orange-100 focus:border-orange-400 transition-transform duration-200 cursor-zoom-in"
                                                             >
-                                                                <img src={img.imageUrl} alt={`Bao bì ${idx + 1}`} className="w-full h-full object-cover" />
+                                                                <img src={src} alt={`Bao bì ${idx + 1}`} loading="lazy" className="w-full h-full object-cover" />
                                                             </button>
                                                         ))
-                                                    ) : product.thumbnail ? (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setSelectedImage({ src: product.thumbnail, alt: 'Bao bì' })}
-                                                            aria-label="Xem ảnh bao bì"
-                                                            className="w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-slate-100 overflow-hidden border border-slate-200 relative shadow-sm hover:scale-105 focus:outline-none focus:ring-4 focus:ring-orange-100 focus:border-orange-400 transition-transform duration-200 cursor-zoom-in"
-                                                        >
-                                                            <img src={product.thumbnail} alt="Bao bì" className="w-full h-full object-cover" />
-                                                        </button>
                                                     ) : (
                                                         <div className="w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-slate-100 overflow-hidden border border-slate-200 flex items-center justify-center text-slate-400 shadow-sm">
                                                             <Box className="w-8 h-8" />
@@ -178,25 +171,25 @@ export default function HomePage() {
                                             <div className="flex-1 min-w-0 w-full">
                                                 <div className="flex items-center gap-2 mb-3">
                                                     <Check className="w-5 h-5 text-emerald-500" />
-                                                    <span className="text-base font-semibold text-slate-900">Dùng chung với {product.models?.length || 0} dòng máy:</span>
+                                                    <span className="text-base font-semibold text-slate-900">Dùng chung với {product.compatibleModels.length} dòng máy:</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2.5">
-                                                    {product.models?.map((m: any) => {
-                                                        const isMatch = debouncedSearch && m.modelName.toLowerCase().includes(debouncedSearch.toLowerCase());
+                                                    {product.compatibleModels.map((modelName) => {
+                                                        const isMatch = product.matchedModels.includes(modelName) || modelName.toLowerCase().includes(keyword.toLowerCase());
                                                         return (
                                                             <span
-                                                                key={m.id}
+                                                                key={modelName}
                                                                 className={`inline-flex items-center px-4 py-1.5 rounded-full border text-sm font-medium shadow-sm transition ${
                                                                     isMatch
                                                                         ? 'border-orange-400 bg-orange-50 text-orange-700 ring-1 ring-orange-300 scale-105'
                                                                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                                                                 }`}
                                                             >
-                                                                <HighlightText text={m.modelName} keyword={debouncedSearch} />
+                                                                <HighlightText text={modelName} keyword={keyword} />
                                                             </span>
                                                         );
                                                     })}
-                                                    {(!product.models || product.models.length === 0) && (
+                                                    {product.compatibleModels.length === 0 && (
                                                         <span className="text-sm text-slate-500 italic">Chưa có danh sách máy hỗ trợ</span>
                                                     )}
                                                 </div>

@@ -15,3 +15,6 @@ yarn-debug.log*
 yarn-error.log*
 # pnpm-lock.yaml is required for Vercel
 # pnpm-lock.yaml
+
+# Next.js build output in every app
+**/.next

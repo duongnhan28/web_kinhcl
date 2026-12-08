@@ -1,4 +1,12 @@
-# Kinh Top Monorepo
+# Tra cứu kính cường lực Oufeidun
+
+> **Từ 12/2026:** `apps/client` (https://oufeidun.vercel.app) không còn dùng Supabase hay backend NestJS.
+> Dữ liệu tra cứu lấy từ DB MySQL của **oufeidun.vn** qua API công khai `https://oufeidun.vn/api/glass-lookup`
+> (route proxy `apps/client/app/api/lookup`). Site này chỉ đọc và không còn đăng nhập/quản trị:
+> **thêm hoặc sửa mã kính tại trang quản trị oufeidun.vn**, site sẽ hiện mã mới sau tối đa 60 giây.
+> Biến môi trường tùy chọn `OUFEIDUN_API_URL` (mặc định `https://oufeidun.vn`).
+> `apps/server` là backend cũ, không còn được client gọi tới.
+
 
 Dự án monorepo E-Commerce cho kính cường lực điện thoại gồm frontend Next.js và backend NestJS, PostgreSQL, Prisma.
 

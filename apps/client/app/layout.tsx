@@ -8,7 +8,7 @@ const outfit = Outfit({ subsets: ['latin', 'latin-ext'], variable: '--font-outfi
 export const metadata: Metadata = {
     title: 'Tra cứu Kính Cường Lực Cao Cấp',
     description: 'Hệ thống tra cứu kính cường lực dùng chung cho các dòng máy điện thoại chuyên nghiệp.',
-    metadataBase: new URL('https://kinhcuongluc.example'),
+    metadataBase: new URL('https://oufeidun.vercel.app'),
     openGraph: {
         title: 'Tra cứu Kính Cường Lực Cao Cấp',
         description: 'Hệ thống tra cứu kính cường lực dùng chung cho các dòng máy điện thoại chính xác.',
