@@ -144,8 +144,9 @@ export default function HomePage() {
                                     <div key={product.id} className="rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                                         <div className="p-6 md:p-8 flex flex-col md:flex-row gap-8 items-start">
                                             {/* Product Images */}
-                                            <div className="shrink-0 flex flex-col items-center gap-2">
-                                                <div className="flex gap-3">
+                                            <div className="w-full md:w-auto shrink-0 flex flex-col items-stretch md:items-center gap-2">
+                                                <div className="flex items-stretch gap-3">
+                                                    <div className="flex gap-3">
                                                     {product.images.length > 0 ? (
                                                         product.images.map((src, idx) => (
                                                             <button
@@ -163,8 +164,25 @@ export default function HomePage() {
                                                             <Box className="w-8 h-8" />
                                                         </div>
                                                     )}
+                                                    </div>
+                                                    {/* Mũi tên gợi ý kéo xuống (chỉ trên điện thoại, theo yêu cầu khách) */}
+                                                    {product.compatibleModels.length > 0 && (
+                                                        <div className="md:hidden flex-1 flex justify-center pointer-events-none" aria-hidden="true">
+                                                            <svg viewBox="0 0 32 96" className="h-full min-h-[6rem] w-8 text-red-600" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                                                <path d="M16 3 C17 30 15 60 16 92" />
+                                                                <path d="M4 68 C9 77 13 85 16 93 C19 85 23 76 29 66" />
+                                                            </svg>
+                                                        </div>
+                                                    )}
                                                 </div>
-                                                <span className="text-xs text-slate-500 italic text-center mt-2">* Hình ảnh hiển thị trên bao bì</span>
+                                                <div className="flex items-center justify-between gap-3 mt-2 md:justify-center">
+                                                    <span className="text-xs text-slate-500 italic md:text-center">* Hình ảnh hiển thị trên bao bì</span>
+                                                    {product.compatibleModels.length > 0 && (
+                                                        <span className="md:hidden shrink-0 max-w-[10.5rem] rounded-lg bg-black px-3 py-1.5 text-center text-[13px] font-medium leading-snug text-white shadow-md">
+                                                            Vui lòng kéo xuống để thấy các dòng máy
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
 
                                             {/* Compatible Models List (Moved up to replace Product Info) */}
