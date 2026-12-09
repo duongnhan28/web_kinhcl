@@ -39,3 +39,17 @@ img {
   max-width: 100%;
   display: block;
 }
+
+/* Mũi tên gợi ý kéo xuống: nhún nhẹ, tắt khi người dùng chọn giảm chuyển động. */
+@keyframes arrow-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+.arrow-nudge {
+  animation: arrow-nudge 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow-nudge { animation: none; }
+}

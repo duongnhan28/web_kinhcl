@@ -167,10 +167,16 @@ export default function HomePage() {
                                                     </div>
                                                     {/* Mũi tên gợi ý kéo xuống (chỉ trên điện thoại, theo yêu cầu khách) */}
                                                     {product.compatibleModels.length > 0 && (
-                                                        <div className="md:hidden flex-1 flex justify-center pointer-events-none" aria-hidden="true">
-                                                            <svg viewBox="0 0 32 96" className="h-full min-h-[6rem] w-8 text-red-600" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                                                <path d="M16 3 C17 30 15 60 16 92" />
-                                                                <path d="M4 68 C9 77 13 85 16 93 C19 85 23 76 29 66" />
+                                                        <div className="md:hidden flex-1 flex justify-center items-end pointer-events-none" aria-hidden="true">
+                                                            <svg viewBox="0 0 40 96" className="arrow-nudge h-24 w-10 drop-shadow-[0_2px_3px_rgba(220,38,38,0.35)]">
+                                                                <defs>
+                                                                    <linearGradient id={`hint-arrow-${product.id}`} gradientUnits="userSpaceOnUse" x1="20" y1="4" x2="20" y2="72">
+                                                                        <stop offset="0" stopColor="#f87171" stopOpacity="0.35" />
+                                                                        <stop offset="1" stopColor="#dc2626" />
+                                                                    </linearGradient>
+                                                                </defs>
+                                                                <path d="M20 4 V70" stroke={`url(#hint-arrow-${product.id})`} strokeWidth="4.5" strokeLinecap="round" fill="none" />
+                                                                <path d="M7 64 Q20 70 33 64 L21.6 89.5 Q20 92.5 18.4 89.5 Z" fill="#dc2626" />
                                                             </svg>
                                                         </div>
                                                     )}
@@ -178,7 +184,7 @@ export default function HomePage() {
                                                 <div className="flex items-center justify-between gap-3 mt-2 md:justify-center">
                                                     <span className="text-xs text-slate-500 italic md:text-center">* Hình ảnh hiển thị trên bao bì</span>
                                                     {product.compatibleModels.length > 0 && (
-                                                        <span className="md:hidden shrink-0 max-w-[10.5rem] rounded-lg bg-black px-3 py-1.5 text-center text-[13px] font-medium leading-snug text-white shadow-md">
+                                                        <span className="md:hidden shrink-0 max-w-[10.5rem] rounded-xl bg-slate-950 px-3.5 py-2 text-center text-[13px] font-semibold leading-snug text-white shadow-lg shadow-slate-900/25">
                                                             Vui lòng kéo xuống để thấy các dòng máy
                                                         </span>
                                                     )}
